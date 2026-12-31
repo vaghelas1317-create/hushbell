@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101b2a">
+<title>HUSHBELL — The Path That Answers</title>
+<style>
+:root{--ink:#101b2a;--mist:#aebfbd;--amber:#efbd72;--jade:#527c73;--glass:rgba(12,22,34,.78)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b2a;color:#f3e9d5;font-family:Georgia,"Trebuchet MS",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#app{position:fixed;inset:0;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}
+#loading{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#394d57,#101b2a 75%);transition:opacity .6s}
+.load{text-align:center;padding:25px}.brand{font-size:clamp(42px,10vw,82px);font-weight:900;letter-spacing:.18em;color:#f3d5a0;text-shadow:0 3px #70563f,0 14px 35px #050b12;line-height:1}
+.sub{font:11px system-ui;letter-spacing:.28em;text-transform:uppercase;color:#c5c9bd;margin:16px 0 27px}
+.track{width:min(230px,60vw);height:3px;background:#60706d55;margin:auto;overflow:hidden}.track i{display:block;width:38%;height:100%;background:#efbd72;animation:load 1.1s ease-in-out infinite alternate}
+@keyframes load{to{transform:translateX(165%)}}
+#hud{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .4s}
+.top{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.chip{background:var(--glass);border:1px solid #d9c49a44;border-radius:14px;padding:9px 12px;backdrop-filter:blur(12px);font:11px system-ui;color:#d7d7c9;box-shadow:0 8px 22px #0003}
+.chip strong{display:block;font: bold 17px Georgia;color:#f7e9cc;margin-top:2px}
+#brazierDots{display:flex;gap:5px;margin-top:7px}.dot{width:11px;height:11px;border-radius:50%;background:#4d5a59;border:1px solid #9a9f8e}.dot.lit{background:#f3bd70;box-shadow:0 0 10px #efb35b}
+#status{position:absolute;left:50%;top:20%;transform:translate(-50%,-8px);opacity:0;background:#101b2aeF;border:1px solid #d8b87977;border-radius:24px;padding:9px 17px;white-space:nowrap;font:700 12px system-ui;letter-spacing:.06em;transition:.25s}
+#center{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto}
+.panel{width:min(510px,calc(100vw - 32px));padding:clamp(22px,5vw,38px);text-align:center;background:linear-gradient(145deg,#233646ed,#101b2af2);border:1px solid #d8bd8a66;border-radius:25px;box-shadow:0 25px 80px #0009;backdrop-filter:blur(16px)}
+.panel h1{margin:0;color:#f4d8a5;font-size:clamp(39px,10vw,66px);letter-spacing:.17em;text-shadow:0 4px #68523e}
+.panel p{color:#c6d0c9;line-height:1.55;font-size:14px;margin:15px auto 22px;max-width:390px}
+.primary{border:0;border-radius:28px;padding:13px 27px;background:linear-gradient(#f4d39a,#c99455);color:#26313a;font-weight:900;letter-spacing:.13em;box-shadow:0 5px #75583c;cursor:pointer}
+.secondary{border:1px solid #d9bd8a66;border-radius:25px;padding:10px 17px;background:#344957;color:#f3e5c8;font-weight:700}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#bottom{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end}
+#help{font:11px system-ui;color:#d5d8ce;background:#101b2ac9;border-radius:11px;padding:8px 11px}
+#touch{display:none;align-items:flex-end;gap:13px;pointer-events:auto}
+#stick{width:110px;height:110px;border:2px solid #d4d4bd88;border-radius:50%;background:#b8c6bc1c;position:relative;backdrop-filter:blur(5px)}
+#knob{position:absolute;width:43px;height:43px;left:31px;top:31px;border-radius:50%;background:#e8d7b8cc;border:2px solid #fff0d4;box-shadow:0 4px 14px #0006}
+#ring{height:66px;min-width:86px;border-radius:22px;background:linear-gradient(#f2d29a,#bc8951);color:#28313a;font-weight:900;box-shadow:0 5px #76563a;padding:0 13px}
+#ring.deep{filter:brightness(1.13);transform:translateY(3px);box-shadow:0 2px #76563a}
+#mute{position:absolute;right:12px;bottom:max(12px,env(safe-area-inset-bottom));pointer-events:auto;width:42px;height:42px;border-radius:50%;border:1px solid #d9bd8a66;background:#142333e8;color:#f3d7a7}
+#fallback{display:none;position:absolute;inset:0;z-index:30;place-items:center;padding:18px;background:radial-gradient(#394e59,#101b2a)}
+#fallback .panel{max-width:450px}
+@media(pointer:coarse){#touch{display:flex}#help{display:none}}
+</style>
+<script src="assets/three.min.js"></script>
+</head>
+<body>
+<div id="app">
+ <div id="loading"><div class="load"><div class="brand">HUSHBELL</div><div class="sub">the path that answers</div><div class="track"><i></i></div><p style="font:11px system-ui;color:#c6cfc7;margin-top:14px">Listening for the courtyard…</p></div></div>
+ <div id="hud">
+  <div class="top">
+   <div class="chip"><span id="court">COURTYARD I</span><strong id="courtName">The Drowned Walk</strong><div id="brazierDots"></div></div>
+   <div class="chip"><span>LANTERN</span><strong id="life">100%</strong></div>
+   <div class="chip"><span>HARMONY</span><strong id="score">×1.0</strong></div>
+  </div>
+  <div id="status"></div>
+  <div id="bottom"><div id="help">WASD / Arrows move · Tap Space to ring · Hold & release for a deep toll</div><div id="touch"><div id="stick"><div id="knob"></div></div><button id="ring">RING</button></div></div>
+  <button id="mute" aria-label="Mute audio">♫</button>
+ </div>
+ <div id="center"><div class="panel" id="panel">
+  <h1>HUSHBELL</h1><p>A silent courtyard has swallowed its stone path. Your lantern is fading. Ring the bell, let the hidden tiles rise, and wake five shrine braziers before you find the tower.</p>
+  <p style="font:11px system-ui;letter-spacing:.12em;color:#e4bd7d">SOFT RING · DEEP TOLL · ECHO COMBOS</p>
+  <button class="primary" id="start">ENTER THE MIST</button>
+ </div></div>
+ <div id="fallback"><div class="panel"><h1>HUSHBELL</h1><p>The 3D scene could not be started. A small two-dimensional courtyard is ready instead.</p><button class="primary" id="miniStart">PLAY FALLBACK</button><div id="miniArea" style="display:none"><canvas id="miniCanvas" width="340" height="440" style="width:min(100%,340px);height:auto;border-radius:16px;margin:16px auto;background:#263d48"></canvas><p>Drag to move. Tap Ring to reveal nearby stepping stones.</p><button class="secondary" id="miniRing">RING BELL</button></div></div></div>
+</div>
+<script type="module">
+let THREE;
+const $=s=>document.querySelector(s), coarse=matchMedia('(pointer:coarse)').matches;
+let renderer,scene,camera,world,keeper,lantern,tiles=[],braziers=[],carp=[],arches=[],particles,clock;
+let active=false,paused=false,ended=false,level=0,lanternLife=100,score=0,mult=1,lit=0,elapsed=0,last=0;
+let keys={},stick={active:false,x:0,z:0},ringHeld=false,holdStart=0,holdTimer=null,lastRing=-10,combo=0,quality=1,fpsN=0,fpsT=0;
+let audio=null,muted=false,windGain=null,ringMeshes=[],waveTime=0,waveRadius=0,waveDeep=false,echoTarget={x:0,z:0};
+const courts=[
+ {name:'The Drowned Walk',life:100,drain:1.55,spawns:[[-5,-3],[-2,3],[2,-2],[5,3],[0,0]],tower:[7,-6],carp:1},
+ {name:'Courtyard of Reeds',life:96,drain:1.8,spawns:[[-6,2],[-3,-4],[0,3],[4,-3],[6,2]],tower:[7,-6],carp:2},
+ {name:'The Listening Cloister',life:94,drain:2.05,spawns:[[-6,-4],[-4,3],[0,-1],[4,3],[6,-3]],tower:[7,-6],carp:3},
+ {name:'The Last Quiet',life:92,drain:2.35,spawns:[[-6,3],[-3,-3],[0,4],[4,-2],[6,3]],tower:[7,-6],carp:4}
+];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function mat(c,r=.7,m=0){return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m})}
+function texture(draw,n=256){let c=document.createElement('canvas');c.width=c.height=n;let g=c.getContext('2d');draw(g,n);let t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t}
+function stoneTex(){return texture((g,n)=>{g.fillStyle='#45685f';g.fillRect(0,0,n,n);for(let i=0;i<1100;i++){g.fillStyle=`rgba(${40+Math.random()*90},${90+Math.random()*90},${75+Math.random()*70},${Math.random()*.18})`;g.fillRect(Math.random()*n,Math.random()*n,1+Math.random()*5,1+Math.random()*4)}for(let i=0;i<40;i++){g.strokeStyle='#b3c4ad22';g.beginPath();g.moveTo(Math.random()*n,Math.random()*n);g.lineTo(Math.random()*n,Math.random()*n);g.stroke()}},256)}
+function unlock(){if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();let master=audio.createGain();master.gain.value=.55;master.connect(audio.destination);audio.master=master;let osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();osc.type='sine';osc.frequency.value=62;gain.gain.value=.018;filter.type='lowpass';filter.frequency.value=240;osc.connect(filter).connect(gain).connect(master);osc.start();windGain=gain}if(audio.state==='suspended')audio.resume()}
+function bell(deep=false){if(!audio||muted)return;let t=audio.currentTime,base=deep?164:392,partials=deep?[1,2.01,2.72,4.08]:[1,2.7,4.1,5.43];partials.forEach((p,i)=>{let o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();o.type='sine';o.frequency.setValueAtTime(base*p,t);o.frequency.exponentialRampToValueAtTime(base*p*.985,t+(deep?2.1:1.05));f.type='lowpass';f.frequency.value=deep?2600:4200;g.gain.setValueAtTime((deep?.055:.032)/(i+1),t);g.gain.exponentialRampToValueAtTime(.0001,t+(deep?2.8:1.35));o.connect(f).connect(g).connect(audio.master);o.start(t);o.stop(t+(deep?3:1.5))});let n=audio.createBuffer(1,audio.sampleRate*.35,audio.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);let src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();src.buffer=n;f.type='lowpass';f.frequency.value=deep?1000:1800;g.gain.value=.012;src.connect(f).connect(g).connect(audio.master);src.start(t)}
+function ping(){if(!audio||muted)return;let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=740;o.type='sine';g.gain.setValueAtTime(.04,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.4);o.connect(g).connect(audio.master);o.start();o.stop(audio.currentTime+.42)}
+function makeTexturedFloor(){let floor=new THREE.Mesh(new THREE.PlaneGeometry(24,20),mat('#172d38',.35));floor.rotation.x=-Math.PI/2;floor.position.y=-.48;floor.receiveShadow=true;world.add(floor);let water=new THREE.Mesh(new THREE.PlaneGeometry(23,19),new THREE.MeshStandardMaterial({color:'#263f49',roughness:.22,metalness:.18,transparent:true,opacity:.7}));water.rotation.x=-Math.PI/2;water.position.y=-.38;world.add(water)}
+function createScene(){
+ scene=new THREE.Scene();scene.background=new THREE.Color('#172633');scene.fog=new THREE.FogExp2('#263a46',.045);
+ camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,100);camera.position.set(0,13,16);camera.lookAt(0,0,0);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,coarse?1.5:2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;$('#app').prepend(renderer.domElement);
+ scene.add(new THREE.HemisphereLight('#b9cbd0','#1b2b36',1.6));
+ let moon=new THREE.DirectionalLight('#a9c3ce',1.8);moon.position.set(-8,14,6);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
+ let warm=new THREE.PointLight('#e6a45e',65,23);warm.position.set(2,5,-5);scene.add(warm);
+ world=new THREE.Group();scene.add(world);makeTexturedFloor();
+ // broken courtyard perimeter walls and four bronze arches
+ for(let [x,z,sx,sz] of [[0,-9.8,22,.35],[0,9.8,22,.35],[-11,0,.35,20],[11,0,.35,20]]){let wall=new THREE.Mesh(new THREE.BoxGeometry(sx,2.3,sz),mat('#33444a'));wall.position.set(x,.65,z);wall.castShadow=true;world.add(wall)}
+ arches=[];for(let i=0;i<4;i++){let x=-6+i*4,z=-7;let group=new THREE.Group(),metal=mat('#92764d',.32,.72);let left=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,3.2,12),metal),right=left.clone();left.position.set(-1.5,1.1,0);right.position.set(1.5,1.1,0);let top=new THREE.Mesh(new THREE.TorusGeometry(1.5,.12,12,32,Math.PI),metal);top.rotation.z=Math.PI;top.position.y=2.65;group.add(left,right,top);group.position.set(x,0,z);world.add(group);arches.push(group)}
+ // lantern keeper
+ keeper=new THREE.Group();let robe=new THREE.Mesh(new THREE.ConeGeometry(.43,1.15,7),mat('#334d50'));robe.position.y=.58;robe.castShadow=true;keeper.add(robe);let head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),mat('#c5a17b'));head.position.y=1.23;keeper.add(head);let hood=new THREE.Mesh(new THREE.ConeGeometry(.32,.45,7),mat('#26363c'));hood.position.y=1.52;keeper.add(hood);
+ lantern=new THREE.Group();let cage=new THREE.Mesh(new THREE.SphereGeometry(.2,14,12),new THREE.MeshStandardMaterial({color:'#ffce7a',emissive:'#e9a54c',emissiveIntensity:2}));cage.position.y=1.0;lantern.add(cage);let halo=new THREE.PointLight('#ffc878',2.8,6);halo.position.y=1;lantern.add(halo);lantern.position.set(.5,0,.1);keeper.add(lantern);world.add(keeper);
+ // hidden path tile grid, invisible until bell wave touches
+ tiles=[];let tileMat=new THREE.MeshStandardMaterial({map:stoneTex(),color:'#b0d1b6',roughness:.28,metalness:.08,transparent:true,opacity:0});for(let z=-7;z<=7;z+=1.45)for(let x=-8;x<=8;x+=1.45){let mesh=new THREE.Mesh(new THREE.BoxGeometry(1.25,.22,1.25),tileMat.clone());mesh.position.set(x,-.42,z);mesh.userData={x,z,until:0,shown:false};world.add(mesh);tiles.push(mesh)}
+ // shrine braziers
+ braziers=[];for(let i=0;i<5;i++){let group=new THREE.Group(),stone= new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,.55,8),mat('#6a7168'));stone.position.y=.1;group.add(stone);let bowl=new THREE.Mesh(new THREE.CylinderGeometry(.25,.34,.2,12),mat('#a17b4d',.35,.65));bowl.position.y=.47;group.add(bowl);let flame=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),new THREE.MeshBasicMaterial({color:'#efad5e'}));flame.position.y=.78;flame.scale.y=1.7;flame.visible=false;group.add(flame);group.userData={flame,lit:false};world.add(group);braziers.push(group)}
+ // sleeping ceramic lantern-carp
+ carp=[];for(let i=0;i<Math.max(1,courts[level].carp);i++){let fish=new THREE.Group(),body=new THREE.Mesh(new THREE.SphereGeometry(.48,18,14),mat('#b8a98b',.28,.12));body.scale.set(1.35,.65,.65);fish.add(body);let tail=new THREE.Mesh(new THREE.ConeGeometry(.35,.7,4),mat('#a88761'));tail.rotation.z=Math.PI/2;tail.position.x=-.75;fish.add(tail);let eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),mat('#20292c'));eye.position.set(.48,.13,.3);fish.add(eye);fish.position.set(-7+i*4,-.05,5-i*2);fish.userData={awake:false,speed:1.2+i*.15};world.add(fish);carp.push(fish)}
+ // fog motes
+ let count=coarse?55:110,positions=new Float32Array(count*3);for(let i=0;i<count;i++){positions[i*3]=(Math.random()-.5)*22;positions[i*3+1]=Math.random()*5;positions[i*3+2]=(Math.random()-.5)*20}let pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(positions,3));particles=new THREE.Points(pg,new THREE.PointsMaterial({color:'#c0d0c9',size:.055,transparent:true,opacity:.32}));world.add(particles);
+ setupCourt();
+}
+function setupCourt(){let c=courts[level];$('#court').textContent=`COURTYARD ${['I','II','III','IV'][level]}`;$('#courtName').textContent=c.name;lanternLife=c.life;score=0;mult=1;lit=0;elapsed=0;keeper.position.set(-8,0,7);keeper.rotation.y=0;braziers.forEach((b,i)=>{let p=c.spawns[i];b.position.set(p[0],-.1,p[1]);b.userData.lit=false;b.userData.flame.visible=false});carp.forEach((f,i)=>{f.userData.awake=false;f.position.set(-7+i*4,-.05,5-i*2)});tiles.forEach(t=>{t.position.y=-.42;t.material.opacity=0;t.userData.until=0;t.userData.shown=false});$('#life').textContent='100%';$('#score').textContent='×1.0';renderDots();ended=false}
+function renderDots(){$('#brazierDots').innerHTML='';for(let i=0;i<5;i++){let d=document.createElement('i');d.className='dot'+(braziers[i]?.userData.lit?' lit':'');$('#brazierDots').append(d)}}
+function toast(s){let e=$('#status');e.textContent=s;e.style.opacity=1;e.style.transform='translate(-50%,0)';clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.opacity=0;e.style.transform='translate(-50%,-8px)'},1300)}
+function ring(deep=false){if(!active||paused||ended)return;unlock();let now=elapsed;if(now-lastRing<.36){combo++;mult=Math.min(4,1+combo*.5);keeper.position.y=Math.min(1.2,keeper.position.y+.16);score+=100*mult;toast('ECHO COMBO · HARMONY LIFT');}else{combo=0;mult=1}lastRing=now;bell(deep);waveTime=0;waveRadius=deep?17:3.2;waveDeep=deep;echoTarget={x:keeper.position.x,z:keeper.position.z};let duration=deep?7:4;let radius=deep?17:3.2;
+ tiles.forEach(t=>{let d=Math.hypot(t.userData.x-keeper.position.x,t.userData.z-keeper.position.z);if(deep||d<radius){t.userData.until=Math.max(t.userData.until,elapsed+duration);t.userData.shown=true;t.material.opacity=1;t.position.y=.04;}})
+ // arch resonance extends tile duration
+ let near=arches.some(a=>Math.hypot(a.position.x-keeper.position.x,a.position.z-keeper.position.z)<2.7);if(near){tiles.forEach(t=>{if(t.userData.until>elapsed)t.userData.until+=2});score+=250*mult;toast('BRONZE HARMONY · +2s');ping()}
+ if(deep){carp.forEach(f=>{f.userData.awake=true});toast('DEEP TOLL · THE CARP ARE AWAKE')}
+ else toast('SOFT RING · THE PATH RISES');
+}
+function move(dt,now){let ax=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),az=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);if(stick.active){ax=stick.x;az=stick.z}let l=Math.hypot(ax,az);if(l>1){ax/=l;az/=l}let speed=3.8;let nx=clamp(keeper.position.x+ax*speed*dt,-9.4,9.4),nz=clamp(keeper.position.z+az*speed*dt,-8.2,8.2);
+ // only materialized tiles support the keeper; water slows and drains faster
+ let support=tiles.some(t=>t.userData.until>elapsed&&Math.hypot(t.userData.x-nx,t.userData.z-nz)<.88);
+ if(support||Math.hypot(nx-keeper.position.x,nz-keeper.position.z)<.03){keeper.position.x=nx;keeper.position.z=nz}else if(l>.1){lanternLife-=dt*7.5;toast('NO PATH · RING TO REVEAL THE STONES')}
+ keeper.rotation.y=Math.atan2(ax,-az);keeper.position.y+=(0-keeper.position.y)*dt*5;lantern.rotation.z=Math.sin(now*.003)*.12;lantern.position.y=1.1+Math.sin(now*.004)*.045;
+ tiles.forEach(t=>{if(t.userData.until>0){let remain=t.userData.until-elapsed;if(remain<=0){t.userData.until=0;t.material.opacity=0;t.position.y=-.42}else{t.material.opacity=Math.min(1,remain*.65);t.position.y=.04+Math.sin(now*.002+t.userData.x)*.025}}});
+ // braziers light on contact
+ braziers.forEach(b=>{if(!b.userData.lit&&Math.hypot(keeper.position.x-b.position.x,keeper.position.z-b.position.z)<1.1){b.userData.lit=true;b.userData.flame.visible=true;lit++;score+=500*mult;ping();toast(`SHRINE ${lit}/5 KINDLED`);renderDots()}});
+ // carp chase the loudest echo, avoid instant collision
+ carp.forEach(f=>{if(f.userData.awake){let dx=keeper.position.x-f.position.x,dz=keeper.position.z-f.position.z,d=Math.hypot(dx,dz)||1;f.position.x+=dx/d*f.userData.speed*dt;f.position.z+=dz/d*f.userData.speed*dt;f.rotation.y=Math.atan2(dx,dz);if(d<.85){lanternLife-=dt*13;}}});
+ lanternLife-=dt*courts[level].drain*.18;
+ // shimmer wave pulse / echo visual
+ if(waveRadius>0){waveTime+=dt;let r=(waveTime/(waveDeep?.9:.3))*waveRadius;ringMeshes.forEach(m=>world.remove(m));ringMeshes=[];let ringMesh=new THREE.Mesh(new THREE.RingGeometry(Math.max(.01,r-.08),r,64),new THREE.MeshBasicMaterial({color:'#efc47d',transparent:true,opacity:Math.max(0,1-waveTime/(waveDeep?1.1:.48)),side:THREE.DoubleSide}));ringMesh.rotation.x=-Math.PI/2;ringMesh.position.set(echoTarget.x,.18,echoTarget.z);world.add(ringMesh);ringMeshes.push(ringMesh);if(waveTime>(waveDeep?1.1:.48))waveRadius=0}
+ let c=courts[level],tower=c.tower;if(lit===5&&Math.hypot(keeper.position.x-tower[0],keeper.position.z-tower[1])<1.5){finish(true);return}
+ if(lanternLife<=0){finish(false);return}
+ $('#life').textContent=Math.max(0,Math.ceil(lanternLife))+'%';$('#score').textContent='×'+mult.toFixed(1);
+ let targetX=keeper.position.x*.22,targetZ=keeper.position.z*.18;camera.position.x+=(targetX-camera.position.x)*dt*1.5;camera.position.z+=(16+targetZ-camera.position.z)*dt*1.5;camera.lookAt(targetX,0,targetZ);
+}
+function finish(success){active=false;ended=true;if(window.__hushEnd)window.__hushEnd(success,level+1);if(success){score+=Math.max(0,Math.floor(lanternLife*10));bell(false);let next=level===3?'THE COURTYARDS REMEMBER':`COURTYARD ${level+1} CLEARED`;showPanel(next,`All five braziers are lit. Harmony score: ${score.toLocaleString()}. The mist has made room for you.`,level===3?'BEGIN AGAIN':'CONTINUE',true)}else{bell(true);showPanel('SILENCE FOUND YOU','Your lantern has gone quiet. Ring sooner, follow the stones, and keep the carp at a distance.','TRY AGAIN',false)}}
+function showPanel(title,desc,button,success){$('#center').style.display='grid';$('#panel').innerHTML=`<h1 style="font-size:clamp(29px,8vw,49px);letter-spacing:.1em">${title}</h1><p>${desc}</p><div class="actions"><button class="primary" id="continue">${button}</button><button class="secondary" id="home">TITLE</button></div>`;$('#continue').onclick=()=>{if(success){level=level===3?0:level+1}startGame()};$('#home').onclick=()=>{level=0;$('#panel').innerHTML=`<h1>HUSHBELL</h1><p>A silent courtyard has swallowed its stone path. Your lantern is fading. Ring the bell, let the hidden tiles rise, and wake five shrine braziers before you find the tower.</p><button class="primary" id="start">ENTER THE MIST</button>`;$('#start').onclick=startGame;$('#center').style.display='grid';$('#hud').style.opacity=0}}
+function startGame(){unlock();if(window.__hushLevel)window.__hushLevel(level+1);$('#center').style.display='none';$('#hud').style.opacity=1;setupCourt();active=true;paused=false;last=performance.now();loop(last)}
+function resize(){if(!renderer)return;let w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.fov=clamp(h>w?59:49,43,61);camera.position.y=h>w?15.5:13;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,coarse?1.5:2))}
+function loop(now){if(!active)return;let dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;elapsed+=dt;move(dt,now);if(!active)return;renderer.render(scene,camera);fpsN++;fpsT+=dt;if(fpsT>2){let fps=fpsN/fpsT;if(fps<45&&quality>0){quality=0;renderer.setPixelRatio(1);renderer.shadowMap.enabled=false;scene.fog.density=.027;particles.material.size=.04;toast('MIST QUALITY ADAPTED')}fpsN=0;fpsT=0}requestAnimationFrame(loop)}
+function fallbackMode(){$('#loading').style.display='none';$('#fallback').style.display='grid';$('#miniStart').onclick=()=>{$('#miniArea').style.display='block';miniGame()}}
+function miniGame(){let c=$('#miniCanvas'),ctx=c.getContext('2d'),x=45,y=370,litMini=0,tilesMini=[],timer=100;function draw(){ctx.clearRect(0,0,340,440);ctx.fillStyle='#233c49';ctx.fillRect(0,0,340,440);ctx.fillStyle='#8d795c';ctx.fillRect(20,20,300,400);ctx.fillStyle='#4a6464';ctx.fillRect(30,30,280,380);tilesMini.forEach(t=>{ctx.fillStyle='#8aa99a';ctx.fillRect(t.x-14,t.y-14,28,28)});for(let i=0;i<5;i++){ctx.fillStyle=i<litMini?'#f2c37d':'#5a6764';ctx.beginPath();ctx.arc(65+i*52,80+(i%2)*55,9,0,7);ctx.fill()}ctx.fillStyle='#e9d5b0';ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.fillStyle='#f1c178';ctx.fillRect(25,12,timer*2.9,5);requestAnimationFrame(draw)}draw();c.onpointerdown=e=>{let r=c.getBoundingClientRect();x=(e.clientX-r.left)*340/r.width;y=(e.clientY-r.top)*440/r.height};c.onpointermove=e=>{if(e.buttons)c.onpointerdown(e)};$('#miniRing').onclick=()=>{tilesMini=[];for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)tilesMini.push({x:x+a*28,y:y+b*28});litMini=Math.min(5,litMini+1);timer-=8;if(litMini===5)toast('ALL BRAZIERS KINDLED')}}
+try{await new Promise(r=>setTimeout(r,300));THREE=window.THREE;if(!THREE)throw new Error('Three.js missing');createScene();window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,150));renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;fallbackMode()});$('#loading').style.opacity=0;setTimeout(()=>$('#loading').remove(),650);$('#start').onclick=startGame}catch(e){console.warn('HUSHBELL 3D startup failed',e);fallbackMode()}
+window.addEventListener('keydown',e=>{if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();let k=e.key===' '?'Space':e.key;keys[k]=true;if(e.key===' '&&!ringHeld){ringHeld=true;holdStart=performance.now();holdTimer=setTimeout(()=>{if(ringHeld){}},520)}});window.addEventListener('keyup',e=>{let k=e.key===' '?'Space':e.key;keys[k]=false;if(e.key===' '&&ringHeld){let held=performance.now()-holdStart;ringHeld=false;ring(held>520)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active){paused=true;active=false;toast('PAUSED · THE COURTYARD WAITS')}else if(paused&&!ended){paused=false;active=true;last=performance.now();loop(last);toast('THE MIST STIRS AGAIN')}});
+$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'♫̸':'♫';if(!muted){unlock();ping()}};
+let stickEl=$('#stick'),knob=$('#knob');function stickMove(e){let r=stickEl.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,m=r.width*.34,l=Math.hypot(dx,dy);if(l>m){dx=dx/l*m;dy=dy/l*m}stick.x=dx/m;stick.z=dy/m;knob.style.transform=`translate(${dx}px,${dy}px)`}
+stickEl.addEventListener('pointerdown',e=>{unlock();stick.active=true;stickEl.setPointerCapture(e.pointerId);stickMove(e)});stickEl.addEventListener('pointermove',e=>{if(stick.active)stickMove(e)});function stickEnd(){stick.active=false;stick.x=stick.z=0;knob.style.transform=''}stickEl.addEventListener('pointerup',stickEnd);stickEl.addEventListener('pointercancel',stickEnd);
+let ringBtn=$('#ring');ringBtn.addEventListener('pointerdown',e=>{e.preventDefault();unlock();ringHeld=true;holdStart=performance.now();ringBtn.setPointerCapture(e.pointerId);ringBtn.classList.add('deep')});function releaseRing(){if(!ringHeld)return;let d=performance.now()-holdStart;ringHeld=false;ringBtn.classList.remove('deep');ring(d>520)}['pointerup','pointercancel','lostpointercapture'].forEach(ev=>ringBtn.addEventListener(ev,releaseRing));
+document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());
+window.__hushMute=function(){if(!muted)$('#mute').click()};window.__hushPause=function(){if(active){paused=true;active=false}};window.__hushResume=function(){if(paused&&!ended){paused=false;active=true;last=performance.now();loop(last)}};
+</script>
+</body>
+</html>
